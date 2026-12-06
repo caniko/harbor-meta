@@ -17,4 +17,5 @@ in {
   templateTests = import ./template-tests.nix {lib = nixLib;};
   treefmtScope = import ./treefmt-scope.nix {lib = nixLib;};
   standaloneRoot = import ./standalone-root.nix {lib = nixLib;};
+  inherit (import ./lsp.nix) mkCoreLsp;
 }
