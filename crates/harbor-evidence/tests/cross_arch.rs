@@ -92,7 +92,7 @@ fn compares_and_records_match_and_divergence() {
     fs::write(dir.join("candidate/artifact"), b"axc").unwrap();
     let clobber = compare("receipt.json", target);
     assert!(!clobber.status.success(), "{clobber:?}");
-    assert!(clobber.stdout.is_empty());
+    assert_eq!(clobber.stdout, b"");
     assert_eq!(original, fs::read(dir.join("receipt.json")).unwrap());
     let diverged = compare("diverged.json", target);
     assert!(!diverged.status.success());
