@@ -139,6 +139,10 @@ in
       inherit pkgs;
       devShell = lib.devShell;
     };
+    guardrail-check = import ./guardrail-check.nix {
+      inherit pkgs;
+      inherit (lib) mkGuardrailCheck;
+    };
     dev-shell-hello = lib.devShellTests.mkCheck {
       inherit pkgs;
       name = "harbor-meta-dev-shell-hello";
