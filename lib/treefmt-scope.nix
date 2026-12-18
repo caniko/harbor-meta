@@ -33,8 +33,8 @@
     assert lib.assertMsg (!lib.hasPrefix "/" relPath)
     "treefmt-scope: project ${name} relPath must be workspace-relative, got ${relPath}";
     assert lib.assertMsg (lib.all (segment:
-      segment != "" && segment != "." && segment != ".." && !hasGlobChars segment)
-    segments)
+        segment != "" && segment != "." && segment != ".." && !hasGlobChars segment)
+      segments)
     "treefmt-scope: project ${name} relPath is not a clean relative path, got ${relPath}"; stripped;
 
   slugOf = relPath:
@@ -233,10 +233,11 @@
     normalizedChildren =
       map (project: project // {relPath = validateRelPath project.name project.relPath;})
       children;
-    normalizedRoot = map (project:
-      assert lib.assertMsg ((project.relPath or "") == "")
-      "treefmt-scope: isRoot entry ${project.name} must use relPath \"\""; project)
-    roots;
+    normalizedRoot =
+      map (project:
+        assert lib.assertMsg ((project.relPath or "") == "")
+        "treefmt-scope: isRoot entry ${project.name} must use relPath \"\""; project)
+      roots;
     normalized = normalizedRoot ++ normalizedChildren;
 
     childRelPaths = map (project: project.relPath) normalizedChildren;
@@ -289,12 +290,13 @@
         if ownExcludesPerFormatter
         then lib.concatMap (scopePatterns project.relPath) (settings.excludes or [])
         else [];
-      scopedRooted = lib.mapAttrs (_: formatter:
-        formatter
-        // {
-          excludes = (formatter.excludes or []) ++ childExcludes ++ rootExcludes ++ rootOwnExcludes;
-        })
-      scoped;
+      scopedRooted =
+        lib.mapAttrs (_: formatter:
+          formatter
+          // {
+            excludes = (formatter.excludes or []) ++ childExcludes ++ rootExcludes ++ rootOwnExcludes;
+          })
+        scoped;
     in
       builtins.seq _nonempty {
         inherit (project) name;
@@ -352,13 +354,13 @@
       centralPackages;
 
     helperCommands = lib.zipAttrs (map (module:
-      lib.mapAttrs (_: formatter: formatter.command or null)
-      ((treefmt-nix.lib.evalModule pkgs {
-          imports = [module];
-          projectRootFile = "flake.nix";
-        }).config.settings.formatter or {
-        }))
-    helperModules);
+        lib.mapAttrs (_: formatter: formatter.command or null)
+        ((treefmt-nix.lib.evalModule pkgs {
+            imports = [module];
+            projectRootFile = "flake.nix";
+          }).config.settings.formatter or {
+          }))
+      helperModules);
 
     # A centrally pinned tool must equal the central reference exactly.
     # There is no fallback to the shared default: a different binary is a
@@ -397,30 +399,32 @@
 
     # Relative tool references would resolve against the workspace root
     # instead of the project directory. Reject before anything is built.
-    relativeRefs = lib.concatMap (entry:
-      lib.concatMap (scopedName: let
-        formatter = evalResult.config.settings.formatter.${scopedName};
-      in
-        map (ref: {
-          formatter = scopedName;
-          inherit ref;
-        })
-        (relativeToolRefs formatter))
-      entry.formatterNames)
-    scoped;
+    relativeRefs =
+      lib.concatMap (entry:
+        lib.concatMap (scopedName: let
+          formatter = evalResult.config.settings.formatter.${scopedName};
+        in
+          map (ref: {
+            formatter = scopedName;
+            inherit ref;
+          })
+          (relativeToolRefs formatter))
+        entry.formatterNames)
+      scoped;
     _relativeCheck = assert lib.assertMsg (relativeRefs == [])
     "treefmt-scope: relative tool references resolve against the invocation directory, unsupported: ${builtins.toJSON relativeRefs}"; true;
 
     # Unresolved version divergence fails wrapper preparation. Deliberate
     # exceptions pass through allowedOverrides as "relPath:tool".
-    divergences = lib.concatMap (entry:
-      lib.concatMap (formatter:
-        lib.optional (formatter.source
-          == "project-override"
-          && !(builtins.elem "${entry.relPath}:${formatter.tool}" allowedOverrides))
-        "${entry.relPath}:${formatter.tool} -> ${formatter.command}")
-      entry.formatters)
-    report.projects;
+    divergences =
+      lib.concatMap (entry:
+        lib.concatMap (formatter:
+          lib.optional (formatter.source
+            == "project-override"
+            && !(builtins.elem "${entry.relPath}:${formatter.tool}" allowedOverrides))
+          "${entry.relPath}:${formatter.tool} -> ${formatter.command}")
+        entry.formatters)
+      report.projects;
     _divergenceCheck = assert lib.assertMsg (divergences == [])
     "treefmt-scope: formatter binaries diverge from the aligned toolchain (add explicit allowedOverrides to tolerate): ${builtins.toJSON divergences}"; true;
 

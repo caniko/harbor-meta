@@ -57,50 +57,51 @@
   };
   # WHNF detects the missing namespace without deep-forcing a derivation.
   wrongNamespaceTry = builtins.tryEval (builtins.seq (mkJustPolicy wrongNamespace).justProgramCfg true);
-  baseAssertions = assert lib.assertMsg (rootFormatters.just.command == expectedBashExe) "resolver fixture: actual just command is not the pinned bash exe";
-  assert lib.assertMsg (map builtins.toString rootFormatters.just.options == ["-euc" expectedJustScript "--"]) "resolver fixture: actual just options do not match the pinned wrapper script";
-  assert lib.assertMsg (direct
-    == {
-      head = "/nix/store/abc-alejandra/bin/alejandra";
-      rest = "--check .";
-    }) "resolver fixture: direct string shape changed";
-  assert lib.assertMsg (resolveDirect "fixture-direct" {
-      command = [direct.head];
-      options = ["--check" "."];
-    }
-    == direct) "resolver fixture: list form must equal string form";
-  assert lib.assertMsg (just
-    == {
-      head = expectedJustExe;
-      rest = "--fmt --unstable";
-    }) "resolver fixture: actual just entry must resolve to the evaluated exact executable";
-  assert lib.assertMsg (resolveDirect "just" {command = [expectedBashExe "-euc" expectedJustScript "--"];} == just) "resolver fixture: supported list-form just wrapper must use the same adapter";
-  assert lib.assertMsg (resolveDirect "just" {
-      command = expectedBashExe;
-      options = ["-euc" expectedJustScript "--"];
-    }
-    == just) "resolver fixture: string-command just form must use the same adapter";
-  assert lib.assertMsg ((config.programs.just or null) == null) "resolver fixture: wrong-namespace config.programs.just must be absent so fallback coincidence is visible";
-  assert lib.assertMsg (standalone.config.settings.formatter.just == rootFormatters.just) "resolver fixture: standalone treefmt evalModule must reproduce the production just entry";
-  assert lib.assertMsg ((mkJustPolicy {treefmt = standalone.config;}).justProgramCfg.package == justProgramCfg.package) "resolver fixture: standalone default program config must match the production one";
-  assert lib.assertMsg (overrideWrapper != rootFormatters.just) "resolver fixture: package override must change the evaluated wrapper";
-  assert lib.assertMsg (overrideWrapper.command == expectedBashExe) "resolver fixture: upstream module must emit the pinned bash command under package override";
-  assert lib.assertMsg (overrideWrapper.options == ["-euc" overrideContract.expectedJustScript "--"]) "resolver fixture: upstream program module must emit exactly the wrapper our contract predicts (mkJustScript parity)";
-  assert lib.assertMsg (overrideContract.expectedJustExe == lib.getExe altJustPackage) "resolver fixture: overridden contract must read the overridden package";
-  assert lib.assertMsg (overrideContract.expectedJustExe != expectedJustExe && overrideContract.expectedJustScript != expectedJustScript) "resolver fixture: overridden package must change the evaluated executable and script";
-  assert lib.assertMsg (overrideResolved
-    == {
-      head = overrideContract.expectedJustExe;
-      rest = "--fmt --unstable";
-    }) "resolver fixture: production adapter must accept its own evaluated override wrapper";
-  assert lib.assertMsg (!(builtins.tryEval (builtins.deepSeq (overridePolicy.resolveDirect "just" rootFormatters.just) true)).success) "resolver fixture: overridden contract must reject the default wrapper";
-  assert lib.assertMsg (!wrongNamespaceTry.success) "resolver fixture: selector must fail closed without the treefmt namespace";
-  assert lib.assertMsg ((mkJustPolicy {treefmt = wrongNamespace;}).justProgramCfg.package == altJustPackage) "resolver fixture: selector must accept the wrapped namespace";
-  assert lib.assertMsg (lib.hasInfix "--indentation" indentationContract.expectedJustScript && indentationContract.expectedJustScript != expectedJustScript) "resolver fixture: indented contract must carry --indentation in the evaluated script";
-  assert lib.assertMsg (indentationWrapper != rootFormatters.just && indentationWrapper.options == ["-euc" indentationContract.expectedJustScript "--"]) "resolver fixture: upstream program module must emit exactly the indented wrapper our contract predicts";
-  assert lib.assertMsg (lib.hasInfix (lib.escapeShellArgs ["--indentation" "  "]) (builtins.elemAt indentationWrapper.options 1)) "resolver fixture: evaluated indented wrapper must carry the real --indentation flag";
-  assert lib.assertMsg (!(builtins.tryEval (builtins.deepSeq (indentationPolicy.resolveDirect "just" indentationWrapper) true)).success) "resolver fixture: matching indented contract must refuse its own evaluated wrapper (indentation guard is load-bearing)";
-  assert lib.assertMsg (lib.all (line: builtins.elem line (programInvocations "just")) ["just --fmt --unstable" "${expectedJustExe} --fmt --unstable" "AGENT_TEST_ENV=1 just --fmt --unstable" "AGENT_TEST_ENV=1 ${expectedJustExe} --fmt --unstable"]) "resolver fixture: representatives must contain bare, exact, and environment-prefixed forms"; true;
+  baseAssertions =
+    assert lib.assertMsg (rootFormatters.just.command == expectedBashExe) "resolver fixture: actual just command is not the pinned bash exe";
+    assert lib.assertMsg (map builtins.toString rootFormatters.just.options == ["-euc" expectedJustScript "--"]) "resolver fixture: actual just options do not match the pinned wrapper script";
+    assert lib.assertMsg (direct
+      == {
+        head = "/nix/store/abc-alejandra/bin/alejandra";
+        rest = "--check .";
+      }) "resolver fixture: direct string shape changed";
+    assert lib.assertMsg (resolveDirect "fixture-direct" {
+        command = [direct.head];
+        options = ["--check" "."];
+      }
+      == direct) "resolver fixture: list form must equal string form";
+    assert lib.assertMsg (just
+      == {
+        head = expectedJustExe;
+        rest = "--fmt --unstable";
+      }) "resolver fixture: actual just entry must resolve to the evaluated exact executable";
+    assert lib.assertMsg (resolveDirect "just" {command = [expectedBashExe "-euc" expectedJustScript "--"];} == just) "resolver fixture: supported list-form just wrapper must use the same adapter";
+    assert lib.assertMsg (resolveDirect "just" {
+        command = expectedBashExe;
+        options = ["-euc" expectedJustScript "--"];
+      }
+      == just) "resolver fixture: string-command just form must use the same adapter";
+    assert lib.assertMsg ((config.programs.just or null) == null) "resolver fixture: wrong-namespace config.programs.just must be absent so fallback coincidence is visible";
+    assert lib.assertMsg (standalone.config.settings.formatter.just == rootFormatters.just) "resolver fixture: standalone treefmt evalModule must reproduce the production just entry";
+    assert lib.assertMsg ((mkJustPolicy {treefmt = standalone.config;}).justProgramCfg.package == justProgramCfg.package) "resolver fixture: standalone default program config must match the production one";
+    assert lib.assertMsg (overrideWrapper != rootFormatters.just) "resolver fixture: package override must change the evaluated wrapper";
+    assert lib.assertMsg (overrideWrapper.command == expectedBashExe) "resolver fixture: upstream module must emit the pinned bash command under package override";
+    assert lib.assertMsg (overrideWrapper.options == ["-euc" overrideContract.expectedJustScript "--"]) "resolver fixture: upstream program module must emit exactly the wrapper our contract predicts (mkJustScript parity)";
+    assert lib.assertMsg (overrideContract.expectedJustExe == lib.getExe altJustPackage) "resolver fixture: overridden contract must read the overridden package";
+    assert lib.assertMsg (overrideContract.expectedJustExe != expectedJustExe && overrideContract.expectedJustScript != expectedJustScript) "resolver fixture: overridden package must change the evaluated executable and script";
+    assert lib.assertMsg (overrideResolved
+      == {
+        head = overrideContract.expectedJustExe;
+        rest = "--fmt --unstable";
+      }) "resolver fixture: production adapter must accept its own evaluated override wrapper";
+    assert lib.assertMsg (!(builtins.tryEval (builtins.deepSeq (overridePolicy.resolveDirect "just" rootFormatters.just) true)).success) "resolver fixture: overridden contract must reject the default wrapper";
+    assert lib.assertMsg (!wrongNamespaceTry.success) "resolver fixture: selector must fail closed without the treefmt namespace";
+    assert lib.assertMsg ((mkJustPolicy {treefmt = wrongNamespace;}).justProgramCfg.package == altJustPackage) "resolver fixture: selector must accept the wrapped namespace";
+    assert lib.assertMsg (lib.hasInfix "--indentation" indentationContract.expectedJustScript && indentationContract.expectedJustScript != expectedJustScript) "resolver fixture: indented contract must carry --indentation in the evaluated script";
+    assert lib.assertMsg (indentationWrapper != rootFormatters.just && indentationWrapper.options == ["-euc" indentationContract.expectedJustScript "--"]) "resolver fixture: upstream program module must emit exactly the indented wrapper our contract predicts";
+    assert lib.assertMsg (lib.hasInfix (lib.escapeShellArgs ["--indentation" "  "]) (builtins.elemAt indentationWrapper.options 1)) "resolver fixture: evaluated indented wrapper must carry the real --indentation flag";
+    assert lib.assertMsg (!(builtins.tryEval (builtins.deepSeq (indentationPolicy.resolveDirect "just" indentationWrapper) true)).success) "resolver fixture: matching indented contract must refuse its own evaluated wrapper (indentation guard is load-bearing)";
+    assert lib.assertMsg (lib.all (line: builtins.elem line (programInvocations "just")) ["just --fmt --unstable" "${expectedJustExe} --fmt --unstable" "AGENT_TEST_ENV=1 just --fmt --unstable" "AGENT_TEST_ENV=1 ${expectedJustExe} --fmt --unstable"]) "resolver fixture: representatives must contain bare, exact, and environment-prefixed forms"; true;
   wrapper = script: {
     command = expectedBashExe;
     options = ["-euc" script "--"];
@@ -180,8 +181,8 @@
   detailed = map (probe: probe // {inherit ((attempt probe.name probe.entry)) success;}) negativeProbes;
   negativeAssertions =
     builtins.deepSeq (map (probe:
-      assert lib.assertMsg (!probe.success) "resolver fixture: ${probe.label} must be rejected"; true)
-    detailed)
+        assert lib.assertMsg (!probe.success) "resolver fixture: ${probe.label} must be rejected"; true)
+      detailed)
     true;
 in {
   ok = baseAssertions && negativeAssertions;
