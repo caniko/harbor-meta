@@ -510,17 +510,18 @@ in
           echo ok > $out/result
         '';
 
-    derivation-manifest-contract = assert derivationManifest.schemaVersion == 1;
-    assert derivationManifest.system == pkgs.stdenv.hostPlatform.system;
-    assert derivationManifest.targets.default.outputs == ["out"];
-    assert derivationManifest.targets.dev.outputs == ["dev"];
-    assert derivationManifest.targets.multiple.outputs == ["dev" "out"];
-    assert builtins.getContext (builtins.toJSON derivationManifest) == {};
-    assert !staticTarget.success;
-    assert !ambiguousTarget.success;
-      pkgs.runCommand "harbor-meta-derivation-manifest-contract" {} ''
-        touch "$out"
-      '';
+    derivation-manifest-contract =
+      assert derivationManifest.schemaVersion == 1;
+      assert derivationManifest.system == pkgs.stdenv.hostPlatform.system;
+      assert derivationManifest.targets.default.outputs == ["out"];
+      assert derivationManifest.targets.dev.outputs == ["dev"];
+      assert derivationManifest.targets.multiple.outputs == ["dev" "out"];
+      assert builtins.getContext (builtins.toJSON derivationManifest) == {};
+      assert !staticTarget.success;
+      assert !ambiguousTarget.success;
+        pkgs.runCommand "harbor-meta-derivation-manifest-contract" {} ''
+          touch "$out"
+        '';
 
     # Fail if flake inputs ever point at retired forge mirrors again
     # (fleet migrated to github.com/caniko/*). sourceUrl package metadata

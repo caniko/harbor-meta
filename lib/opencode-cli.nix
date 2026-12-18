@@ -560,7 +560,10 @@
     esac
   '';
 in {
-  cliScript = {profiles ? {}}: scriptFor profiles;
+  cliScript = {
+    profiles ? {},
+  }:
+    scriptFor profiles;
 
   # Package the generated script. python3 joins the runtime inputs because
   # config ownership validation parses the target config as JSONC; jq stays

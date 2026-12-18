@@ -16,7 +16,8 @@
     assert lib.assertMsg (builtins.length requiredTests == builtins.length (lib.unique requiredTests))
     "harbor artifact acceptance: required test IDs must be unique";
     assert lib.assertMsg (command != "") "harbor artifact acceptance: command is required";
-    assert lib.assertMsg (!(artifacts ? artifact)) "harbor artifact acceptance: artifact root is reserved"; let
+    assert lib.assertMsg (!(artifacts ? artifact)) "harbor artifact acceptance: artifact root is reserved";
+    let
       roots = pkgs.writeText "acceptance-roots.json" (builtins.toJSON (
         builtins.mapAttrs (_: value: toString value) (artifacts // {inherit artifact;})
       ));

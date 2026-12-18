@@ -340,7 +340,8 @@ in rec {
     assert lib.assertMsg (validVerify verify)
     "harbor-meta.packageTests.mkPlan: verify entries must include non-empty commands";
     assert lib.assertMsg (builder == null || (builtins.isAttrs builder && builder ? kind && builder ? output))
-    "harbor-meta.packageTests.mkPlan: builder must be null or an artifact builder"; let
+    "harbor-meta.packageTests.mkPlan: builder must be null or an artifact builder";
+    let
       testHierarchy =
         if kind == "chocolatey-vagrant"
         then ["generic" "windows" "chocolatey-vagrant"]
